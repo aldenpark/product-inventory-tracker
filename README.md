@@ -140,3 +140,156 @@ This workflow and the associated tasks are designed to assess your technical ski
 - **Code quality improvement** - Recognizing and enhancing any suboptimal code you encounter
 
 Please complete each part of the task as described while maintaining clean and readable code throughout your implementation.
+
+<br><br>
+
+
+# Product Inventory Tracker Updates  
+![Tests](https://img.shields.io/badge/tests-passing-brightgreen)
+![Coverage Lines](https://img.shields.io/badge/coverage_lines-%E2%89%A580%25-brightgreen)
+![Coverage Branches](https://img.shields.io/badge/coverage_branches-%E2%89%A570%25-brightgreen)
+![Spotless](https://img.shields.io/badge/spotless-clean-brightgreen)
+![Maven Enforcer](https://img.shields.io/badge/maven_enforcer-passing-brightgreen)
+![OWASP Dependency-Check](https://img.shields.io/badge/owasp_dependency_check-passing-brightgreen)
+![JaCoCo](https://img.shields.io/badge/jacoco-passing-brightgreen)
+
+
+A Spring Boot application for managing products in an inventory.  
+It provides a REST API with full CRUD functionality, validation, global exception handling, and unit tests.
+
+
+
+## Features
+- CRUD operations for products (create, read, update, delete)
+- Filtering by price range, category (case/whitespace insensitive), and availability
+- Validation on product fields (handled via GlobalExceptionHandler)
+- Custom exceptions (NotFoundException for missing resources)
+- Service layer encapsulating business logic (ProductService)
+- Repository layer using Spring Data JPA (ProductRepository)
+- DTOs (ProductDTO) for clean request/response objects
+- Unit tests for service and controller endpoints
+
+## Tech Stack
+
+- Java 21
+- Spring Boot 3
+- Spring Data JPA / Hibernate
+- H2 (in-memory) for tests
+- Maven
+
+
+## Project Structure
+
+```swift
+product-inventory-tracker/
+├─ .mvn/
+│  └─ maven.config
+├─ .src/
+│  ├─ main/
+│  │  ├─ java/com/access/productInventoryTracker/
+│  │  │  ├─ controller/
+│  │  │  │  ├─ package-info.java
+│  │  │  │  ├─ HomeController.java
+│  │  │  │  └─ ProductsController.java
+│  │  │  ├─ dto/
+│  │  │  │  └─ ProductDTO.java
+│  │  │  ├─ model/
+│  │  │  │  └─ Product.java
+│  │  │  ├─ repository/
+│  │  │  │  └─ ProductRepository.java
+│  │  │  ├─ seed/
+│  │  │  │  ├─ package-info.java
+│  │  │  │  └─ DevDataLoader.java
+│  │  │  ├─ service/
+│  │  │  │  ├─ package-info.java
+│  │  │  │  └─ ProductService.java
+│  │  │  ├─ web/
+│  │  │  │  ├─ package-info.java
+│  │  │  │  ├─ GlobalExceptionHandler.java
+│  │  │  │  └─ NotFoundException.java
+│  │  │  └─ ProductInventoryTrackerApplication.java
+│  │  └─ resources/
+│  │     ├─ application-dev.properties
+│  │     └─ application.properties
+│  └─ test/java/com/access/productInventoryTracker/
+│     ├─ controller/
+│     │  └─ ProductsControllerTest.java
+│     ├─ service/
+│     │  └─ ProductServiceTest.java
+│     └─ ProductInventoryTrackerApplicationTests.java
+├─ .gitignore
+├─ pom.xml
+└─ README.md
+```
+
+## Running the Project
+1. **Build and run**:
+```bash
+mvn spring-boot:run
+```
+
+2. **API endpoints**
+- GET /api/products – List all products
+- GET /api/products/{id} – Get product by ID
+- POST /api/products – Create a product
+- PUT /api/products/{id} – Update a product
+- DELETE /api/products/{id} – Delete a product
+- Filters:
+    - GET /api/products?category=Electronics
+    - GET /api/products?minPrice=10&maxPrice=100
+    - GET /api/products?available=true
+
+
+## Testing
+Run the tests with:
+```bash
+mvn test
+```
+- `ProductServiceTest` – Unit tests for business logic
+- `ProductsControllerTest` – Controller integration tests
+- `ProductInventoryTrackerApplicationTests` – Application context and wiring test
+
+## Quality and Test Coverage
+```bash
+mvn -DskipTests=false test jacoco:report
+xdg-open target/site/jacoco/index.html
+```
+![JaCoCo report](JaCoCo-report.png)
+
+```bash
+mvn -U clean verify
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (report) @ productInventoryTracker ---
+[INFO] Loading execution data file /home/aldenpark/www/product-inventory-tracker/target/jacoco.exec
+[INFO] Analyzed bundle 'productInventoryTracker' with 9 classes
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (default-cli) @ productInventoryTracker ---
+[INFO] Loading execution data file /home/aldenpark/www/product-inventory-tracker/target/jacoco.exec
+[INFO] Analyzed bundle 'productInventoryTracker' with 9 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.176 s
+[INFO] Finished at: 2025-08-18T08:59:25-06:00
+[INFO] ------------------------------------------------------------------------
+```
+
+## Notes
+- DTOs prevent exposing entity internals directly.
+- Validation errors and missing resources return JSON error responses.
+- The project was refactored to follow clean code and separation of concerns.
+
+
+
+mvn -U clean verify
+
+mvn jacoco:prepare-agent test jacoco:report
+mvn jacoco:check   # enforce min coverage from pom.xml
+
+
+mvn -DskipTests=false test jacoco:report
+xdg-open target/site/jacoco/index.html 
