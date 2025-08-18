@@ -41,53 +41,6 @@ class ProductsControllerTest {
         );
     }
 
-    // /**
-    //  * When the "available" request parameter cannot be converted to boolean,
-    //  * Spring raises a type-mismatch exception. Verify that the global advice
-    //  * maps this to HTTP 400 with a JSON error payload.
-    //  */
-    // @Test
-    // void getByAvailability_invalidParam_returnsBadRequestWithJsonError() throws Exception {
-    //     // Pass a non-boolean value to trigger MethodArgumentTypeMismatchException
-    //     mvc.perform(get("/products/availability").param("available", "notabool"))
-    //     .andExpect(status().isBadRequest())
-    //     // If your advice returns a JSON error object, assert a couple of fields:
-    //     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-    //     .andExpect(jsonPath("$.error").exists());
-    // }
-
-    // /**
-    //  * When a product is not found, the service throws NotFoundException.
-    //  * Verify the global advice maps this to 404 with the expected JSON
-    //  * payload shape: {"message": "...", "error": "not_found"}.
-    //  */
-    // @Test
-    // void getProduct_notFound_returns404WithJsonError() throws Exception {
-    //     when(productService.getById(999L))
-    //             .thenThrow(new NotFoundException("Product not found"));
-
-    //     mvc.perform(get("/products/999"))
-    //         .andExpect(status().isNotFound())
-    //         .andExpect(content()
-    //             .contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-    //         .andExpect(jsonPath("$.error").value("not_found"))
-    //         .andExpect(jsonPath("$.message").value("Product not found"));
-    // }
-
-    // /**
-    //  * When the "id" path variable cannot be converted to Long, Spring raises
-    //  * a type-mismatch. Verify the global advice maps this to HTTP 400 with
-    //  * a JSON error payload.
-    //  */
-    // @Test
-    // void getById_invalidPathVariable_returns400WithJsonError() throws Exception {
-    //     mvc.perform(get("/products/notanumber"))
-    //         .andExpect(status().isBadRequest())
-    //         .andExpect(content()
-    //             .contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-    //         .andExpect(jsonPath("$.error").exists());
-    // }
-
     /**
      * POST /products with valid input should return 201 Created,
      * a Location header, and the created product in JSON.
