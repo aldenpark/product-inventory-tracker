@@ -194,8 +194,10 @@ product-inventory-tracker/
 │  │  │  ├─ dto/
 │  │  │  │  └─ ProductDTO.java
 │  │  │  ├─ model/
+│  │  │  │  ├─ package-info.java
 │  │  │  │  └─ Product.java
 │  │  │  ├─ repository/
+│  │  │  │  ├─ package-info.java
 │  │  │  │  └─ ProductRepository.java
 │  │  │  ├─ seed/
 │  │  │  │  ├─ package-info.java
@@ -207,6 +209,7 @@ product-inventory-tracker/
 │  │  │  │  ├─ package-info.java
 │  │  │  │  ├─ GlobalExceptionHandler.java
 │  │  │  │  └─ NotFoundException.java
+│  │  │  ├─ package-info.java
 │  │  │  └─ ProductInventoryTrackerApplication.java
 │  │  └─ resources/
 │  │     ├─ application-dev.properties
