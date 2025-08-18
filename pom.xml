@@ -2,21 +2,26 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.2.5</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
+
 	<groupId>com.access</groupId>
 	<artifactId>productInventoryTracker</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>productInventoryTracker</name>
 	<description>Product Inventory Tracker Skill Assessment</description>
+
 	<properties>
 		<java.version>21</java.version>
 	</properties>
+
 	<dependencies>
+		<!-- app deps -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
@@ -26,17 +31,66 @@
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
 
+		<!-- Validation (Bean Validation / Jakarta) -->
 		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
-			<scope>runtime</scope>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-validation</artifactId>
 		</dependency>
+
+		<!-- Swagger/OpenAPI UI -->
+		<dependency>
+		<groupId>org.springdoc</groupId>
+		<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+		<version>2.5.0</version>
+		</dependency>
+
+		<!-- test deps -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+	
+		<dependency>
+		<groupId>com.github.spotbugs</groupId>
+		<artifactId>spotbugs-annotations</artifactId>
+		<version>4.9.3</version>
+		<scope>provided</scope>
+		</dependency>
+
 	</dependencies>
+
+	<profiles>
+		<!-- Dev profile: only activates when -Ddev=true -->
+		<profile>
+		<id>dev</id>
+		<activation>
+			<property>
+			<name>dev</name>
+			<value>true</value>
+			</property>
+		</activation>
+		<dependencies>
+			<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<scope>runtime</scope>
+			<optional>true</optional>
+			</dependency>
+			<!-- Optional: run the app on H2 in dev -->
+			<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>runtime</scope>
+			</dependency>
+		</dependencies>
+		</profile>
+	</profiles>
 
 	<build>
 		<plugins>
@@ -44,6 +98,127 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+
+			<plugin>
+			<groupId>org.apache.maven.plugins</groupId>
+			<artifactId>maven-compiler-plugin</artifactId>
+			<version>3.14.0</version>
+			<configuration>
+				<fork>true</fork>
+			</configuration>
+			</plugin>
+
+			<plugin>
+			<groupId>org.apache.maven.plugins</groupId>
+			<artifactId>maven-surefire-plugin</artifactId>
+			<version>3.5.3</version>
+			<configuration>
+				<systemPropertyVariables>
+				<!-- Force-off Maven “dev” activator property during tests -->
+				<dev>false</dev>
+				<!-- Pin Spring profile for tests -->
+				<spring.profiles.active>test</spring.profiles.active>
+				</systemPropertyVariables>
+				<!-- Optional: re-run flaky failures once -->
+				<!-- <rerunFailingTestsCount>1</rerunFailingTestsCount> -->
+			</configuration>
+			</plugin>
+
+			<!-- Static analysis -->
+			<plugin>
+				<groupId>com.github.spotbugs</groupId>
+				<artifactId>spotbugs-maven-plugin</artifactId>
+				<version>4.9.3.2</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-pmd-plugin</artifactId>
+				<version>3.27.0</version>
+			</plugin>
+
+			<!-- Style/format -->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>2.43.0</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<version>3.6.0</version>
+			</plugin>
+
+			<!-- Coverage gates -->
+			<plugin>
+			<groupId>org.jacoco</groupId>
+			<artifactId>jacoco-maven-plugin</artifactId>
+			<version>0.8.11</version>
+
+			<executions>
+				<!-- attach agent before tests -->
+				<execution>
+				<id>prepare-agent</id>
+				<goals>
+					<goal>prepare-agent</goal>
+				</goals>
+				</execution>
+
+				<!-- generate report after tests -->
+				<execution>
+				<id>report</id>
+				<phase>test</phase>
+				<goals>
+					<goal>report</goal>
+				</goals>
+				</execution>
+
+				<!-- enforce coverage thresholds -->
+				<execution>
+				<id>jacoco-check</id>
+				<phase>verify</phase>
+				<goals>
+					<goal>check</goal>
+				</goals>
+				<configuration>
+					<rules>
+					<rule>
+						<element>BUNDLE</element>
+						<limits>
+						<limit>
+							<counter>LINE</counter>
+							<value>COVEREDRATIO</value>
+							<minimum>0.80</minimum>
+						</limit>
+						<limit>
+							<counter>BRANCH</counter>
+							<value>COVEREDRATIO</value>
+							<minimum>0.70</minimum>
+						</limit>
+						</limits>
+					</rule>
+					</rules>
+				</configuration>
+				</execution>
+			</executions>
+			</plugin>
+
+			<!-- Security & deps -->
+			<!-- need an api key, takes to long to download cve's
+			<plugin>
+			<groupId>org.owasp</groupId><artifactId>dependency-check-maven</artifactId><version>10.0.4</version>
+			<executions><execution><phase>verify</phase><goals><goal>check</goal></goals></execution></executions>
+			</plugin>
+			<plugin>
+			<groupId>org.apache.maven.plugins</groupId><artifactId>maven-enforcer-plugin</artifactId><version>3.5.0</version>
+			<executions><execution><goals><goal>enforce</goal></goals>
+				<configuration><rules>
+				<requireMavenVersion><version>[3.9,)</version></requireMavenVersion>
+				<requireJavaVersion><version>[21,)</version></requireJavaVersion>
+				<banDuplicatePomDependencyVersions/>
+				</rules></configuration>
+			</execution></executions>
+			</plugin> -->
+
 		</plugins>
 	</build>
 
